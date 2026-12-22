@@ -1,0 +1,42 @@
+name: Build AntiInvis 1.18.2
+on: [workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Setup and Build Mod
+        run: |
+          curl -L -o mdk.zip "https://minecraftforge.net"
+          unzip -q mdk.zip
+          sed -i 's/modId="examplemod"/modId="antiinvis"/g' src/main/resources/META-INF/mods.toml
+          cat << 'EOF' > src/main/java/com/example/examplemod/ExampleMod.java
+          package com.example.examplemod;
+          import net.minecraftforge.api.distmarker.Dist;
+          import net.minecraftforge.client.event.RenderPlayerEvent;
+          import net.minecraftforge.eventbus.api.SubscribeEvent;
+          import net.minecraftforge.fml.common.Mod;
+
+          @Mod("antiinvis")
+          public class ExampleMod {
+              @Mod.EventBusSubscriber(modid = "antiinvis", value = Dist.CLIENT)
+              public static class ClientEvents {
+                  @SubscribeEvent
+                  public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
+                      if (event.getPlayer().isInvisible()) {
+                          event.getPlayer().setInvisible(false);
+                      }
+                  }
+              }
+          }
+          EOF
+          chmod +x gradlew
+          ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AntiInvis-1.18.2
+          path: build/libs/*.jar
