@@ -11,7 +11,10 @@ jobs:
           distribution: 'temurin'
       - name: Setup and Build Mod
         run: |
-          BASE=https://minecraftforge.net
+          BASE=       DOM="maven.minecraftforge.net"
+       PTH="net/minecraftforge/forge/1.18.2-40.2.21"
+       curl -L -o mdk.zip "https://$DOM/$PTH/forge-1.18.2-40.2.21-mdk.zip"
+
           VER="1.18.2-40.2.21"
           curl -L -o mdk.zip "$BASE/$VER/forge-$VER-mdk.zip"
           unzip -q mdk.zip
