@@ -11,7 +11,9 @@ jobs:
           distribution: 'temurin'
       - name: Setup and Build Mod
         run: |
-          curl -L -o mdk.zip "https://minecraftforge.net"
+          BASE=https://minecraftforge.net
+          VER="1.18.2-40.2.21"
+          curl -L -o mdk.zip "$BASE/$VER/forge-$VER-mdk.zip"
           unzip -q mdk.zip
           sed -i 's/modId="examplemod"/modId="antiinvis"/g' src/main/resources/META-INF/mods.toml
           cat << 'EOF' > src/main/java/com/example/examplemod/ExampleMod.java
